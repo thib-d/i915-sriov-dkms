@@ -21,9 +21,12 @@ struct xe_device;
 #define XE_GUC_LOG_CRASH_DUMP_BUFFER_SIZE	SZ_1M
 #define XE_GUC_LOG_STATE_CAPTURE_BUFFER_SIZE	SZ_1M
 #else
-#define XE_GUC_LOG_EVENT_DATA_BUFFER_SIZE	SZ_64K
-#define XE_GUC_LOG_CRASH_DUMP_BUFFER_SIZE	SZ_16K
-#define XE_GUC_LOG_STATE_CAPTURE_BUFFER_SIZE	SZ_1M
+/* Linux GPU 17/12/2026 : tampons GuC agrandis (mêmes tailles que CONFIG_DRM_XE_DEBUG_GUC) sans le reste du code de
+ * débogage, pour capturer le journal GuC niveau 5 autour d'un GPU HANG de VF (strongtz/i915-sriov-dkms#530).
+ * Avant : 64K / 16K / 1M. */
+#define XE_GUC_LOG_EVENT_DATA_BUFFER_SIZE	SZ_16M
+#define XE_GUC_LOG_CRASH_DUMP_BUFFER_SIZE	SZ_1M
+#define XE_GUC_LOG_STATE_CAPTURE_BUFFER_SIZE	SZ_2M
 #endif
 
 #define GUC_LOG_SIZE (SZ_4K + \
