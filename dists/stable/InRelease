@@ -4,30 +4,30 @@ Hash: SHA512
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Tue, 22 Dec 2026 12:05:47 +0000
+Date: Tue, 22 Dec 2026 13:54:33 +0000
 Label: Linux GPU i915-sriov-dkms (guest)
 Origin: LinuxGPU
 Suite: stable
 MD5Sum:
- 4aca5e5bb342bc7c3538d79e8474f381              165 Release
- 3294bc2423e109abe59bddd01c79bdca              713 main/binary-amd64/Packages
- 6699ab7c73beba17fad21df82b146901              509 main/binary-amd64/Packages.gz
+ bd82d3e3c6b2aae12991184f468a6102              165 Release
+ 3e6d01158537316ef31af57c1b7ceaac             1426 main/binary-amd64/Packages
+ 1196819f08a17bff580cf7d141c0139f              705 main/binary-amd64/Packages.gz
 SHA1:
- 6ae2a810d25141938313cfaf75b26b63eab3bcb4              165 Release
- 27726032d8ecd5bc16818898a069720c97c4a456              713 main/binary-amd64/Packages
- 9d54420a3a5468ad7863d68c75afe1b3f9a39167              509 main/binary-amd64/Packages.gz
+ 8e5d578921c801727d7af1d530b0d15d4d50902e              165 Release
+ aa5f470ad1b0b2d194220de6ff9feb032955fe72             1426 main/binary-amd64/Packages
+ 790878d26665ebaedcdd24234899c51f96b60135              705 main/binary-amd64/Packages.gz
 SHA256:
- c83aba69ea823f910d697d9fbe4d86f9ec87ab119f394a4ba78679abf2af3927              165 Release
- 24d7da5614e1a5784c73681b7a7cbdaaf3c649cbbaec835f6b7861e9e8d15d80              713 main/binary-amd64/Packages
- 880a518513d056dc53bcb8b4d20cb8907e191c55a7ff790c6e654e845637ab74              509 main/binary-amd64/Packages.gz
+ fdfc41f8b6857bb9855de49bccaacfb4c271cb61241d1dd73896e383a9873452              165 Release
+ ac47368c1a1419dd582d3bcbbf2fddf387c131d462f9a408a8d902fc15b666df             1426 main/binary-amd64/Packages
+ 185da34f702d8c055ff16e14699cf6005da8a936e46c64b4e8f502ce4a2ab3c2              705 main/binary-amd64/Packages.gz
 SHA512:
- 956107a400b5ab5bcafe71f08d748a691038036777063374f83180bd6c4bee9c069f6cd974f31113e18639a61d2edc5117001fbbb59c75c103b47044e56abd78              165 Release
- 76dbb1f3ceb35f624bbd359c1efea173773e54ade3f2a2d200cb72729eff26ead0f597dd52c2fa6a59af5a1538e8ac22a3780739d613ad6d18945ba59ad472ef              713 main/binary-amd64/Packages
- dcdd00b0dceb25bdbc483e5d5fd6058d44e35176db795a5fcddc51af92abc8d6c4f274ba8a2cc9abed219bb09fe814148e2576e998e3bd6c4153dbd3ae717c77              509 main/binary-amd64/Packages.gz
+ d3e06eb851bb0ee7fac58696111c30739f7fb7093dac90297a342deb5a3832b6333ab888c9b94dcaca78112d3d1a70fb429cb4aaf254e082afec67d4362261cd              165 Release
+ b85ec3c400227fcae7f86742495c0f8dcaec28d4e54e197dcd0e557733d18fa351e776dbeee0e7b59c4c2875a74f4f33f1e372746f50dbb155d492351f32bb84             1426 main/binary-amd64/Packages
+ 22ebc235fbbb9c6eb8776c509413bdf11e6d6f5f4f82b16810ccd5aabf89cb1112a4659c331443dbdf2aa1c7c5f13efa2ab9b55bfa2f2c24633665659138b78e              705 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQTCKOKYQ6lEpLXDHo4C/IXC2Fu38AUCaypnmwAKCRAC/IXC2Fu3
-8OWdAQCyUEEB0+T3NZxSSm9LfJ4SAQwLvBuo8olKP9bFp4LxLAD8DsYI5lCJRZgH
-uj3kvTfp+/5HjQT3qxFeHccYGX1cFAc=
-=1hHf
+iHUEARYKAB0WIQTCKOKYQ6lEpLXDHo4C/IXC2Fu38AUCayqBGQAKCRAC/IXC2Fu3
+8OmyAQDdORBRsiW8rlHDuTqBu/nUJyHIoYjVvnDM7El1cV8JigD9GulaUnzYdgj6
+5V3H6fO+ZqXb8usZ4e+j/8NgvEN7XQo=
+=rO+P
 -----END PGP SIGNATURE-----

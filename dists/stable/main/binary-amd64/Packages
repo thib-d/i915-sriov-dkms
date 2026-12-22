@@ -15,3 +15,20 @@ SHA512: 56ca40468cf5e4a283d62b27140b00cb0ea15c85cb5dbab4b6eea047c56f9dba3d76726c
 Homepage: https://github.com/strongtz/i915-sriov-dkms
 Description: Linux i915 driver (dkms module) with SR-IOV support
 
+Package: i915-sriov-dkms
+Architecture: amd64
+Version: 2026.11.26.202612221351
+Priority: optional
+Section: kernel
+Maintainer: bbaa <bbaa@bbaa.me>
+Installed-Size: 16725
+Depends: dkms (>= 2.1.0.0), build-essential
+Filename: pool/main/i915-sriov-dkms_2026.11.26.202612221351_amd64.deb
+Size: 2602998
+MD5sum: eced7a3e328e977df1d29531767380d1
+SHA1: 72d8255e1f6ee3ac94095792880081b7166a0a88
+SHA256: 058ca3ef04e14493d84b6f1b5170829e1cf1e6764c5bf525d997a5777f0cadae
+SHA512: 62c1065c11f2c2a977c1b78dd5f7e840884acd6553d3996050acfe17e0b37a7cbbf204ad5ea988665825d9880ca1fd0709dac6947a2d2b5c12b877f46babb099
+Homepage: https://github.com/strongtz/i915-sriov-dkms
+Description: Linux i915 driver (dkms module) with SR-IOV support
+
