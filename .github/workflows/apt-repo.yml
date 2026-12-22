@@ -1,4 +1,4 @@
-# Linux GPU: signed apt repository of the GUEST driver, rebuilt on every push to the apt-stable branch (22/12/2026).
+# Linux GPU: signed apt (and pacman, job "arch") repository of the GUEST driver, rebuilt on every push to the apt-stable branch (22/12/2026).
 # master can move freely: only what is pushed to apt-stable (after the node19 test bench) reaches client VMs.
 # Served by GitHub Pages: deb [signed-by=...] https://thib-d.github.io/i915-sriov-dkms stable main
 # Version = <dkms.conf PACKAGE_VERSION>.<commit date YYYYMMDDHHMM> (always increasing); last 10 packages kept.
@@ -69,4 +69,64 @@ jobs:
           printf 'Linux GPU guest driver apt repository (i915-sriov-dkms, fork thib-d master).\n' > index.html
           git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "apt: i915-sriov-dkms $VER" || true
+          git push -q origin gh-pages
+
+  # Same driver for Arch guests (22/12/2026): signed pacman repository in arch/x86_64 of the same GitHub Pages,
+  # same apt-stable branch, same version and same signing key. Client VMs get it with "pacman -Syu".
+  #   [linuxgpu-i915]  SigLevel = Required  Server = https://thib-d.github.io/i915-sriov-dkms/arch/$arch
+  arch:
+    needs: apt
+    runs-on: ubuntu-26.04
+    container: archlinux:latest
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git gnupg
+          useradd -m builder
+      - name: Checkout apt-stable
+        uses: actions/checkout@v7
+        with:
+          ref: apt-stable
+          path: src
+      - name: Build package
+        run: |
+          git config --global --add safe.directory '*'
+          cd src
+          base=$(grep "^PACKAGE_VERSION" dkms.conf | sed 's/.*"\([^"+]*\).*".*/\1/')
+          ver="$base.$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d%H%M)"
+          echo "VER=$ver" >> "$GITHUB_ENV"
+          sed -i "s/^PACKAGE_VERSION=.*/PACKAGE_VERSION=\"$ver\"/" dkms.conf
+          sed -i -e "s/^pkgver=.*/pkgver=$ver/" -e "s/^pkgrel=.*/pkgrel=1/" \
+                 -e "s#^url=.*#url=\"https://github.com/thib-d/i915-sriov-dkms\"#" PKGBUILD
+          # makepkg clones the committed tree (source=git+file://.git): commit the version locally
+          git -c user.name=ci -c user.email=ci@localhost commit -q -am "version $ver"
+          chown -R builder: .
+          su builder -c "makepkg -f --nodeps --noconfirm"
+          ls -l *.pkg.tar.zst
+      - name: Checkout gh-pages
+        run: |
+          git clone --branch gh-pages --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pages
+      - name: Update repository
+        env:
+          GPG_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        working-directory: pages
+        run: |
+          export GNUPGHOME=$(mktemp -d)
+          echo "$GPG_KEY" | gpg --batch --import
+          d=arch/x86_64
+          mkdir -p $d
+          cp ../src/*.pkg.tar.zst $d/
+          for p in $(ls -1 $d/*.pkg.tar.zst | sort -V | head -n -10); do rm -f "$p" "$p.sig"; done
+          for p in $d/*.pkg.tar.zst; do [ -f "$p.sig" ] || gpg --batch --yes --detach-sign -o "$p.sig" "$p"; done
+          rm -f $d/linuxgpu-i915.db* $d/linuxgpu-i915.files*
+          newest=$(ls -1 $d/*.pkg.tar.zst | sort -V | tail -1)
+          repo-add $d/linuxgpu-i915.db.tar.gz "$newest"
+          # GitHub Pages does not follow symlinks: real copies of .db / .files
+          rm -f $d/linuxgpu-i915.db $d/linuxgpu-i915.files
+          cp $d/linuxgpu-i915.db.tar.gz $d/linuxgpu-i915.db
+          cp $d/linuxgpu-i915.files.tar.gz $d/linuxgpu-i915.files
+          for f in $d/linuxgpu-i915.db $d/linuxgpu-i915.db.tar.gz; do gpg --batch --yes --detach-sign -o "$f.sig" "$f"; done
+          ls -l $d
+          git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "arch: i915-sriov-dkms $VER" || true
           git push -q origin gh-pages
