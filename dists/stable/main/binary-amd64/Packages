@@ -1,0 +1,17 @@
+Package: i915-sriov-dkms
+Architecture: amd64
+Version: 2026.11.26.202612221203
+Priority: optional
+Section: kernel
+Maintainer: bbaa <bbaa@bbaa.me>
+Installed-Size: 16725
+Depends: dkms (>= 2.1.0.0), build-essential
+Filename: pool/main/i915-sriov-dkms_2026.11.26.202612221203_amd64.deb
+Size: 2602506
+MD5sum: 67f601188bac60550ddc78c32590c6a4
+SHA1: ab2f3b92251425cfb22c8de941d5dabc32173845
+SHA256: 6a5b84798afdef44518700e1ef6b190c1103bff135a4e17bf7b9232ecd505dcb
+SHA512: 56ca40468cf5e4a283d62b27140b00cb0ea15c85cb5dbab4b6eea047c56f9dba3d76726c1a415ce2871f6c4da23f6935e3716155bb3f68f9cada2bf63bc07af5
+Homepage: https://github.com/strongtz/i915-sriov-dkms
+Description: Linux i915 driver (dkms module) with SR-IOV support
+
