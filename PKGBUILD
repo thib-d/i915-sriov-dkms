@@ -1,8 +1,8 @@
 # Maintainer: Xilin Wu <strongtz@yeah.net>
 
 pkgname=i915-sriov-dkms
-pkgver=2026.11.26_xefix
-_srcver=2026.11.26+xefix   # = PACKAGE_VERSION de dkms.conf
+pkgver=2026.11.26_xefix2
+_srcver=2026.11.26+xefix2   # = PACKAGE_VERSION de dkms.conf
 pkgrel=1
 pkgdesc="Linux i915 module patched with SR-IOV support"
 arch=('x86_64')
