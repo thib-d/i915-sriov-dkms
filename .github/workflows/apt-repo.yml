@@ -1,4 +1,5 @@
-# Linux GPU: signed apt repository of the GUEST driver, rebuilt on every push to master (22/12/2026).
+# Linux GPU: signed apt repository of the GUEST driver, rebuilt on every push to the apt-stable branch (22/12/2026).
+# master can move freely: only what is pushed to apt-stable (after the node19 test bench) reaches client VMs.
 # Served by GitHub Pages: deb [signed-by=...] https://thib-d.github.io/i915-sriov-dkms stable main
 # Version = <dkms.conf PACKAGE_VERSION>.<commit date YYYYMMDDHHMM> (always increasing); last 10 packages kept.
 # Client VMs get it only with "apt upgrade" (not in unattended-upgrades origins).
@@ -7,7 +8,7 @@ name: apt repository (guest driver)
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [apt-stable]
 
 concurrency:
   group: apt-repo
@@ -24,9 +25,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential devscripts debhelper dh-make dh-dkms dkms apt-utils gnupg
-      - name: Checkout master
+      - name: Checkout apt-stable
         uses: actions/checkout@v7
         with:
+          ref: apt-stable
           path: src
       - name: Build package
         working-directory: src
