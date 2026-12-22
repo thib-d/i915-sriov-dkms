@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential devscripts dh-dkms dkms apt-utils gnupg
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential devscripts debhelper dh-make dh-dkms dkms apt-utils gnupg
       - name: Checkout master
         uses: actions/checkout@v7
         with:
