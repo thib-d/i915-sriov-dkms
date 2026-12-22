@@ -1,0 +1,70 @@
+# Linux GPU: signed apt repository of the GUEST driver, rebuilt on every push to master (22/12/2026).
+# Served by GitHub Pages: deb [signed-by=...] https://thib-d.github.io/i915-sriov-dkms stable main
+# Version = <dkms.conf PACKAGE_VERSION>.<commit date YYYYMMDDHHMM> (always increasing); last 10 packages kept.
+# Client VMs get it only with "apt upgrade" (not in unattended-upgrades origins).
+name: apt repository (guest driver)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+concurrency:
+  group: apt-repo
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  apt:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential devscripts dh-dkms dkms apt-utils gnupg
+      - name: Checkout master
+        uses: actions/checkout@v7
+        with:
+          path: src
+      - name: Build package
+        working-directory: src
+        run: |
+          base=$(grep "^PACKAGE_VERSION" dkms.conf | sed 's/.*"\([^"+]*\).*".*/\1/')
+          ver="$base.$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d%H%M)"
+          echo "VER=$ver" >> "$GITHUB_ENV"
+          sed -i "s/^PACKAGE_VERSION=.*/PACKAGE_VERSION=\"$ver\"/" dkms.conf
+          sed -i "1s/.*/i915-sriov-dkms ($ver) stable; urgency=medium/" debian/changelog
+          sed -i "s/###LATEST_VERSION###/$ver/g" debian/control debian/changelog
+          dpkg-buildpackage -b -tc -us -uc
+          ls -l ../*.deb
+      - name: Checkout gh-pages
+        run: |
+          git clone --branch gh-pages --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" pages \
+            || { mkdir pages && cd pages && git init -q -b gh-pages && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"; }
+      - name: Update repository
+        env:
+          GPG_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        working-directory: pages
+        run: |
+          export GNUPGHOME=$(mktemp -d)
+          echo "$GPG_KEY" | gpg --batch --import
+          mkdir -p pool/main dists/stable/main/binary-amd64
+          cp ../*.deb pool/main/
+          ls -1t pool/main/*.deb | tail -n +11 | xargs -r rm -f
+          apt-ftparchive packages pool > dists/stable/main/binary-amd64/Packages
+          gzip -9kf dists/stable/main/binary-amd64/Packages
+          apt-ftparchive -o APT::FTPArchive::Release::Origin=LinuxGPU \
+            -o APT::FTPArchive::Release::Label="Linux GPU i915-sriov-dkms (guest)" \
+            -o APT::FTPArchive::Release::Suite=stable -o APT::FTPArchive::Release::Codename=stable \
+            -o APT::FTPArchive::Release::Architectures=amd64 -o APT::FTPArchive::Release::Components=main \
+            release dists/stable > dists/stable/Release
+          gpg --batch --yes --armor --detach-sign -o dists/stable/Release.gpg dists/stable/Release
+          gpg --batch --yes --clearsign -o dists/stable/InRelease dists/stable/Release
+          gpg --armor --export > linuxgpu-i915.asc
+          touch .nojekyll
+          printf 'Linux GPU guest driver apt repository (i915-sriov-dkms, fork thib-d master).\n' > index.html
+          git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m "apt: i915-sriov-dkms $VER" || true
+          git push -q origin gh-pages
