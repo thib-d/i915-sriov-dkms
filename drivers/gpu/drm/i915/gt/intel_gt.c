@@ -538,6 +538,16 @@ static struct i915_address_space *kernel_vm(struct intel_gt *gt)
 		return i915_vm_get(&gt->ggtt->vm);
 }
 
+/*
+ * A VF shares the engines with other VFs: its first requests may have to wait
+ * until a neighbour's work is preempted. The native 200 ms is then too short
+ * and the GT would be declared wedged on init although nothing is broken.
+ */
+static long init_idle_timeout(struct intel_gt *gt)
+{
+	return IS_SRIOV_VF(gt->i915) ? 5 * HZ : I915_GEM_IDLE_TIMEOUT;
+}
+
 static int __engines_record_defaults(struct intel_gt *gt)
 {
 	struct i915_request *requests[I915_NUM_ENGINES] = {};
@@ -599,7 +609,7 @@ err:
 	}
 
 	/* Flush the default context image to memory, and enable powersaving. */
-	if (intel_gt_wait_for_idle(gt, I915_GEM_IDLE_TIMEOUT) == -ETIME) {
+	if (intel_gt_wait_for_idle(gt, init_idle_timeout(gt)) == -ETIME) {
 		err = -EIO;
 		goto out;
 	}
@@ -669,7 +679,7 @@ static int __engines_verify_workarounds(struct intel_gt *gt)
 	}
 
 	/* Flush and restore the kernel context for safety */
-	if (intel_gt_wait_for_idle(gt, I915_GEM_IDLE_TIMEOUT) == -ETIME)
+	if (intel_gt_wait_for_idle(gt, init_idle_timeout(gt)) == -ETIME)
 		err = -EIO;
 
 	return err;
