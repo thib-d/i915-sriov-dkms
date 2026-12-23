@@ -551,6 +551,17 @@ static int intel_engine_setup(struct intel_gt *gt, enum intel_engine_id id,
 		CONFIG_DRM_I915_TIMESLICE_DURATION;
 
 	/*
+	 * No timeslicing between the contexts of a VF on the render engine: when
+	 * a context completes just as the GuC asks it to yield, the next context
+	 * can be left queued forever. The GuC then keeps selecting that VF and
+	 * the other VFs starve too, until the guest driver kicks its queues.
+	 * Preemption by priority and scheduling between VFs are unchanged.
+	 * Tunable: /sys/class/drm/card?/engine/rcs0/timeslice_duration_ms
+	 */
+	if (IS_SRIOV_VF(i915) && engine->class == RENDER_CLASS)
+		engine->props.timeslice_duration_ms = 0;
+
+	/*
 	 * Mid-thread pre-emption is not available in Gen12. Unfortunately,
 	 * some compute workloads run quite long threads. That means they get
 	 * reset due to not pre-empting in a timely manner. So, bump the
